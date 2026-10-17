@@ -4,8 +4,8 @@ slug: skillhub-publish-skill
 displayName: SkillHub/ClawHub 技能发布
 summary: 把本地 Skill 打包并发布到 SkillHub（腾讯 skillhub.cn）与 ClawHub，覆盖发布前预检、官方 CLI 发布链路、网页 CDP 兜底；发布后可直接回读线上版本与下载数据，并在上传被拒时用二分/ddmin 把「服务端 WAF 拦内容（566）」与「包结构/字段问题」精确区分开。
 license: MIT
-description: 把本地 Skill 打包并发布到 SkillHub（腾讯 skillhub.cn）与 ClawHub，覆盖预检、发布、状态回读与竞品对标全链路，并在上传被拒时用二分/ddmin 脚本把「服务端 WAF 拦内容（566）」与「包结构/字段问题」精确区分开。当用户说「发布技能到市场」「上架 skill」「SkillHub 提交失败」「Failed to fetch」「566」「上传 zip 报错」「技能审核状态」「版本号被拒」时使用。
-version: 1.7.3
+description: 把本地 Skill 打包并发布到 SkillHub（腾讯 skillhub.cn）与 ClawHub，覆盖预检、发布、状态回读与竞品对标全链路，并在上传被拒时用二分/ddmin 脚本把「服务端 WAF 拦内容（566）」与「包结构/字段问题」精确区分开。当用户说「发布技能到市场」「上架 skill」「SkillHub 提交失败」「Failed to fetch」「566」「上传 zip 报错」「技能审核状态」「版本号被拒」时使用。也讲清「入库成功 ≠ 已公开」——用 `mine` 的 `reviewStatus`、重发探测 `409 VERSION_EXISTS`、`/versions/<v>/signature` 三个探针判断版本到底走到哪一步。
+version: 1.7.6
 category: dev-programming
 subCategories: [dev-script, dev-git]
 platforms: [WorkBuddy, Claude Code, Codex]
@@ -126,6 +126,33 @@ python scripts/publish.py status <slug>          # 只查线上
 > ⚠️ **`status` 走的是公开搜索接口，看不到未公开条目**。要清点「我到底发过什么」
 > （含审核中、已下架、测试残留），用 `mine` 命令 —— 那是另一个接口（`/api/v1/dashboard/skills`）。
 
+### 「入库成功」≠「已公开」——两个状态分别怎么查
+
+`publish` 返回 200 / `skillId` 只代表**版本已入库**；能不能被搜到、能下到什么版本，
+取决于审核（`reviewStatus`）。**2026-09-29 实测**：连发 1.1.1 → 1.1.2 → 1.1.3 三次 CLI
+全部返回成功，但公开索引 `latestVersion` 长时间停在 1.1.1（`search`、`download`、
+`/versions/<v>/signature` 全指向旧版），一度误判「后两次没发上去」。
+
+**权威状态看 `mine`**（`/api/v1/dashboard/skills`）：
+
+```json
+{ "version": "1.1.3", "status": "listed", "reviewStatus": "pending" }
+```
+
+`status: listed` + `reviewStatus: pending` = **已入库、审核中**。此时公开索引滞后属正常，
+等审核过即可 —— **不要重发**（重发只会撞 409，白折腾）。
+
+**不开后台也能自证的两个探针**：
+
+| 想知道 | 怎么查 | 判据 |
+|---|---|---|
+| 版本是否已**入库** | 用同版本号重发一次（`publish --version <v>`） | `409 VERSION_EXISTS` = 已入库；返回 200 = 之前确实没发上 |
+| 版本是否已**公开** | `GET /api/v1/skills/<slug>?namespace=<ns>` 看 `latestVersion`；或 `GET /api/v1/open/skills/<slug>/versions/<v>/signature` | signature `200` = 已公开；`404` = 未公开 |
+
+> `latestVersion` 里带 `changelog` —— **用它反查线上到底是哪一次发布**，比只看版本号更直接
+> （本次正是靠 changelog 认出线上仍是 1.1.1 那次写的文案）。
+> 注意 `curl` 查这些公开端点要加 `--noproxy '*'`（本机全局代理会干扰）。
+
 ### Step 6 清点与清理自己的技能
 
 ```bash
@@ -156,6 +183,56 @@ clawhub skill publish <skill目录> \
 ```
 
 `--source-repo` / `--source-commit` **成对给或都不给**，只给一个报 `must be provided together`。
+
+- **ClawHub CLI 没有 `inspect` / `search`**（v0.23.3 实测，`skill` 子命令只有
+  `publish / verify / tag / rename / merge`）。要查「slug 是否被占用 / 线上审核状态」**只能用
+  `clawhub skill verify <slug>`**；想要竞品下载量数据得回到 SkillHub 侧的 `publish.py compare`。
+- 审核期（含刚提交后）`verify` 返回 `Skill is hidden by moderation (pending.publication)`
+  —— **这是正常状态，不是失败**。发布成功的判据是 publish 时那句
+  `Update submitted ... pending security scans`。
+- **⚠️ `verify` 还会返回安全扫描结论——这才是真正会卡住公开的东西**（2026-09-29 实测）。
+  形如 `{"decision":"fail","reasons":["card.missing","security.status_not_clean"],
+  "security":{"status":"suspicious","confidence":"high","summary":"..."}}`：
+  `card.missing` = 展示卡未生成（审核产物）；`security.status_not_clean` = 扫描未过。
+  `suspicious` 的常见触发：`host-policy bypass guidance`、`high-impact admin elevation`、
+  `risky credential/config handling`、**`unauthenticated local proxy`**、
+  **`local gateway spoofing`**。
+
+- **⚠️⚠️ summary 只是概述，真实判据在 `security.scannerReports.<scanner>.runs[].results[]`**
+  —— 含 `ruleId`（`T01`–`T0x`，扫描器为腾讯 AI-Infra-Guard `aig-skill-scan`）、**精确到文件行号**、
+  一句话原因。**只看 summary 会猜错方向**：本案 v1.1.1 依 summary 改了措辞就重发，
+  到 v1.1.2 才发现真实判据是两条**代码**问题 ——
+  `T05 scripts/ccproxy.py:229 Unauthenticated local clients can consume the configured upstream credential`
+  与 `T07 scripts/ccswitch.py:153 Local gateway spoofing can intercept Claude Code traffic`。
+  先挖判据（建议固定用这条，别凭 summary 猜）：
+
+```bash
+clawhub skill verify <slug> --version <v> | python -c "
+import sys,json
+for name,rep in (json.load(sys.stdin)['security'].get('scannerReports') or {}).items():
+    for run in rep.get('runs',[]):
+        for r in run.get('results',[]):
+            print(name, r.get('ruleId'), '|', (r.get('message') or {}).get('text','')[:200])
+"
+```
+
+- **改措辞常常不够，要改代码**：凡技能涉及「本地起服务 / 监听端口 / 改用户配置」，
+  扫描器会要求真实防护，**必须在实现里做出来、并在 SKILL.md 明写**：
+  入站鉴权（不符返回 401）、对端身份校验（健康检查须校验自身标识）、只绑回环、
+  配置改动有备份。本案 v1.1.2 补的正是「客户端令牌 + `service=ccproxy` 校验」；
+  同时删掉与技能无关的提权/沙箱叙事、把 `NO_PROXY=*` 收敛为回环地址列表。
+
+- **区分「措辞问题」与「性质问题」，别无限投入**：判据若是「某行代码缺防护」→ 改代码能过；
+  若是技能**功能本身**（如「本地网关转发敏感提示与凭证」）→ 加鉴权只降风险等级、
+  往往仍判 fail。**这类就止损**：GitHub + SkillHub 两路已能公开分发，ClawHub 不公开
+  不影响安装或使用（用户 2026-09-29 即选择「接受现状」）。
+  想真正过 ClawHub 只剩「拆技能」——把触发判定的模块独立成另一个包。
+
+- `verify --version <v>` 只能验**已公开**的版本；刚提交的版本返回 `Version not found`
+  （扫描中，正常，不是发布失败）。**实测 >5 分钟仍 `Version not found` 也正常**，
+  别误判；发布成功的判据始终是 publish 那句 `Update submitted ... pending security scans`。
+- 对比实测：SkillHub 侧 `mine` 里新提交的技能会**直接显示 `listed`**（公开搜索 `status` 则可能
+  因索引延迟查不到），两者不矛盾。
 
 **两条容易白费功夫的约束**（详见 `references/clawhub-catalog.md`）：
 
@@ -205,6 +282,15 @@ python scripts/publish.py compare "<关键词>"
 
 下载量反映曝光面，安装量反映真实使用。
 
+> **对新技能的启示（2026-09-29 实测）**：`compare` 的返回顺序暴露了平台搜索/推荐的排序偏好
+> —— 头部清一色是**百万级下载的通用技能**（编程专家、腾讯文档、Find Skills…），
+> 一个刚发布的垂直小技能**几乎不可能靠关键词搜索被刷到**。所以「已发布」≠「别人搜得到」。
+> 新技能的可发现性基本只来自两处：
+> ① 描述里的**长尾触发词**（把用户会说的口语原话写进去，如「claude code 换模型不生效」
+>    「ANTHROPIC_BASE_URL 怎么设」「响应流畸形」）；
+> ② **外部引流**（分享链接 / 公众号 / GitHub README）。
+> 另外 `status`（公开搜索）有索引延迟：刚发布几分钟内查不到属正常，用 `mine` 看真实落库状态。
+
 ## 三平台版本必须一致
 
 发布前对齐**六个地方**的 slug/name：本地目录名、SKILL.md `name`、SKILL.md `slug`、manifest `name`、
@@ -245,6 +331,15 @@ $PY ~/.workbuddy/skills/zero-dep-icon-gen/scripts/gen_icons.py \
 
 1. **白名单**：只收 `SKILL.md` / `manifest.yaml` / `scripts/*.py`。
    `.gitignore` / `LICENSE` / `README` 会被拒。别用 GitHub「Download ZIP」（会带上那几个文件）。
+   > 实测补充（2026-09-21）：**`scripts/` 前缀是放行条件，不限于 `.py`** ——
+   > 同批上传的 `scripts/buildkey_cdp.js`、`scripts/attach_debug.js` 均被服务端接受
+   > （8 文件全部入库，返回 `success: true`）。也就是说 `scripts/*.js` 这类文本文件可以随包发。
+   > `publish.py` 的判定是 `rel in ALLOWED_FILES or rel.startswith(ALLOWED_PREFIXES) or ext in ALLOWED_EXTS`，
+   > 所以只要放在 `scripts/`、`references/`、`assets/` 下即可绕过扩展名限制（位图除外）。
+   > **2026-09-29 再补**：`examples/` 前缀**也能过**（实测 `examples/profiles/*.json` 随包入库，
+   > 文件数 4→6、无新增 ERROR）—— 前缀白名单比字面更宽，别急着把示例文件删掉。
+   > 另：预检对包内 png 报的 ERROR 属**保守判断** —— `publish.py` 会把它排除出包、改走图标单独上传，
+   > `--dry-run` 里 `files` 不含 png 而 `icon` 指向它，属正常，**不必为此"修复"**。
 2. **结构**：所有文件放进**一个与 skill 同名的顶层目录**。
 3. **文件名**：`<slug>.zip`（不带版本号）。≤10MB。
 4. **图标**：走表单单独上传，**绝不打进包**（zip 内位图会被拒收）。且**必须两步走**：
