@@ -314,7 +314,7 @@ GitHub 仓库名、ClawHub `--slug`。
 （零依赖手写 PNG，不装 Pillow，一条命令出图）：
 
 ```bash
-PY="C:/Users/DELL/.workbuddy/binaries/python/versions/3.13.12/python.exe"
+PY="<PYTHON_EXE>"   # 换成你本机的 Python 解释器路径（python3 / python 均可）
 $PY ~/.workbuddy/skills/zero-dep-icon-gen/scripts/gen_icons.py \
     --spec "my-skill:#4F46E5,#818CF8,browser" -o my-skill/
 # 生成 my-skill/my-skill.png，文件名 = slug，find_icon() 会自动兜底找到

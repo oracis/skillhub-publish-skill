@@ -35,7 +35,7 @@ cp cli/skills_store_cli.py cli/skills_upgrade.py cli/version.json cli/metadata.j
 3. **`bash` 自身可能指向 WSL stub**：`which bash` 得到 `/c/WINDOWS/system32/bash`，
    于是 `bash ~/.local/bin/skillhub` 同样触发 WSL 报错。用**绝对路径**调 Git Bash：
    ```bash
-   /usr/bin/bash "C:/Users/DELL/.local/bin/skillhub" -v     # → skillhub 2026.8.5
+   /usr/bin/bash ~/.local/bin/skillhub -v                  # → skillhub 2026.8.5
    ```
    更省事：额外写一个 `~/.local/bin/skillhub.cmd`（`@echo off` + 绝对 python.exe + 脚本路径），
    在 Windows 原生 shell 里可直接敲 `skillhub`。
