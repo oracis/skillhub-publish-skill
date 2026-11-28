@@ -183,7 +183,8 @@ ClawHub 发布失败有三类完全不同的原因，**报错文案极易混淆*
 upload-url 端点做受控变量二分来定位：
 
 ```bash
-TOKEN=$(python -c "import json;print(json.load(open(r'C:/Users/DELL/AppData/Roaming/clawhub/config.json'))['token'])")
+# <CLAWHUB_CONFIG_JSON> 换成你本机的 clawhub 配置文件路径
+TOKEN=$(python -c "import json;print(json.load(open(r'<CLAWHUB_CONFIG_JSON>'))['token'])")
 curl -s --noproxy '*' -X POST "https://clawhub.ai/api/v1/skills/-/upload-url" \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"path":"probe.md","size":1,"sha256":"<64位hex>","contentType":"text/markdown"}' \
