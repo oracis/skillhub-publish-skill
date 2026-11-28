@@ -2,19 +2,19 @@
 
 这几个坑都会**静默失败**（发布成功、但你要的效果没发生），且都在本机真实踩过。
 
-## 坑 1：Git Bash 把 `C:/...` 改写成 `/c/...`
+## 坑 1：Git Bash 把 `<WIN_PATH>` 改写成 `<MSYS_PATH>`
 
 ### 现象
 
 ```bash
-python publish.py publish ./my-skill --icon C:/x/icon.png
-# WARN: --icon C:/x/icon.png 不存在，跳过图标上传     ← 你以为传成功了
+python publish.py publish ./my-skill --icon <WIN_PATH>
+# WARN: --icon <WIN_PATH> 不存在，跳过图标上传     ← 你以为传成功了
 # 发布返回 201 success:true
 # 但 iconAuditStatus 是 null，什么都没发生
 ```
 
-真相：**MSYS/Git Bash 在把参数交给 `python.exe` 前，会把 `C:/x/icon.png` 自动
-翻译成 `/c/x/icon.png`**。Python 在 Windows 上不认 `/c/...`，于是 `os.path.exists` 返回 False。
+真相：**MSYS/Git Bash 在把参数交给 `python.exe` 前，会把 `<WIN_PATH>` 自动
+翻译成 `<MSYS_PATH>`**。Python 在 Windows 上不认 `<MSYS_PATH>`，于是 `os.path.exists` 返回 False。
 
 最阴的地方：`--icon` 找不到只打一句 **WARN 到 stderr**、不阻断发布（这是有意的设计，
 宁可少个图标也别让发布失败）。所以 stdout 里是干净的 `success: true`，
@@ -29,9 +29,9 @@ python publish.py publish ./my-skill --icon C:/x/icon.png
 
 ### 规避（已内置）
 
-`publish.py` 的 `normalize_path()` 会自动把 `/c/xxx` 还原成 `C:/xxx`，
+`publish.py` 的 `normalize_path()` 会自动把 `<MSYS_PATH>` 还原成 `<WIN_PATH>`，
 `skill_dir` 与 `--icon` 都过这道归一化。**但脚本外自己写 curl / 其他工具时没有这层保护**，
-要么用 `C:/` 且确认没被翻译，要么用相对路径。
+要么用 `<WIN_PATH>` 且确认没被翻译，要么用相对路径。
 
 ## 坑 2：slug 冲突现在**直接失败**，不再自动改 slug / 回写文件
 

@@ -654,19 +654,19 @@ def collect_bundle(skill_dir, verbose=True):
 def normalize_path(p):
     """把 Git Bash / MSYS 风格路径还原成 Windows 路径。
 
-    坑（真实踩过）：在 Git Bash 里 `--icon C:/x/y.png` 会被 MSYS 自动翻译成
-    `/c/x/y.png`，Python 在 Windows 上无法解析，于是「图标静默没上传」——
+    坑（真实踩过）：在 Git Bash 里 `--icon <WIN_PATH>` 会被 MSYS 自动翻译成
+    `<MSYS_PATH>`，Python 在 Windows 上无法解析，于是「图标静默没上传」——
     只打一句 WARN 不阻断发布，很容易漏看。这里统一还原。
     """
     if not p:
         return p
     if os.name != "nt":
         return p
-    # /c/Users/... -> C:/Users/...
+    # <MSYS_PATH> -> <WIN_PATH>
     m = re.match(r"^/([a-zA-Z])/(.*)$", p)
     if m:
         return f"{m.group(1).upper()}:/{m.group(2)}"
-    # MSYS 转义前缀 /c/ 之外的形态，如 //server/share
+    # MSYS 转义前缀 <MSYS_PATH> 之外的形态，如 <UNC_PATH>
     if p.startswith("//"):
         return p[1:]
     return p

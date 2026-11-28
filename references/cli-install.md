@@ -32,10 +32,11 @@ cp cli/skills_store_cli.py cli/skills_upgrade.py cli/version.json cli/metadata.j
 2. **PATH 里有旧版 0.4.1**：managed node 目录下有个旧 `skillhub`，它没有 `publish`，
    会报 `unknown command 'publish'`。**别被它骗了**，用绝对路径或直调 Python。
 
-3. **`bash` 自身可能指向 WSL stub**：`which bash` 得到 `/c/WINDOWS/system32/bash`，
+3. **`bash` 自身可能指向 WSL stub**：`which bash` 得到 `<WSL_STUB_BASH>`，
    于是 `bash ~/.local/bin/skillhub` 同样触发 WSL 报错。用**绝对路径**调 Git Bash：
    ```bash
-   /usr/bin/bash ~/.local/bin/skillhub -v                  # → skillhub 2026.8.5
+   # <GIT_BASH_EXE>=Git Bash 的 bash.exe，<SKILLHUB_WRAPPER>=skillhub wrapper 路径
+   <GIT_BASH_EXE> <SKILLHUB_WRAPPER> -v                    # → skillhub 2026.8.5
    ```
    更省事：额外写一个 `~/.local/bin/skillhub.cmd`（`@echo off` + 绝对 python.exe + 脚本路径），
    在 Windows 原生 shell 里可直接敲 `skillhub`。
