@@ -234,7 +234,7 @@ for name,rep in (json.load(sys.stdin)['security'].get('scannerReports') or {}).i
 - **ClawHub 没有图标能力** —— CLI 全量无 `--icon`/`--logo` 参数，SKILL.md 里放
   `<slug>.png` 对它无效。别为 ClawHub 折腾图标链路。
 - **ClawHub 的分类 slug 是另一套（只有 14 个）**，与 SkillHub 的 13 个一级 key
-  完全不通用。最容易踩的是 `developer-tools` ❌ → 正确是 `development`。
+  完全不通用。最容易混淆的是 `developer-tools` ❌ → 正确是 `development`。
   传错报 `Unknown skill category slug`；超过 3 个报 `Categories are limited to 3`。
 - **传了 `--categories`/`--topics` 就一定发新版本**（即使文件没改）——这是给
   已发布技能**补分类**的官方路径，CLI 会自动 bump patch。

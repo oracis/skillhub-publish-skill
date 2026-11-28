@@ -79,7 +79,7 @@ sales-marketing  data-analytics  agent-orchestration  research*  other*
 带 `*` 的是与 14 项表**撞名**的（`security` / `integrations` / `productivity`
 / `research` / `other`）—— 这几个恰好两边都有，能用，但别以为整张表都能用。
 
-**高危易踩**：`developer-tools` ❌（应该用 `development`）、
+**高危易混淆**：`developer-tools` ❌（应该用 `development`）、
 `documents-files` ❌、`inbox-collaboration` ❌、`data-analytics` ❌。
 
 ## 约束（实测）

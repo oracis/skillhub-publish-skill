@@ -52,7 +52,7 @@ cp cli/skills_store_cli.py cli/skills_upgrade.py cli/version.json cli/metadata.j
 3. `skillhub auth whoami` 验证（端点 `GET /api/v1/auth/me`）。
 4. Token 落盘在 `~/.skillhub/credentials.json`，结构为 `{"user": {"token": "...", "host": "..."}}`。
 
-## CLI 的目录收集 vs 服务端白名单（**必踩的坑**）
+## CLI 的目录收集 vs 服务端白名单（**易混淆点**）
 
 CLI 用 `_collect_skill_files` 递归收集，**只排除** `.git/.idea/.vscode/node_modules/__pycache__`
 和 `.pyc/.DS_Store/Thumbs.db`。它**不排除** `.gitignore` / `LICENSE` / `README.md` ——
@@ -110,7 +110,7 @@ zip 输入框按 `accept=".zip,application/zip"` 选（另一个带 `webkitdirec
 **false-positive 提醒**：分类标签字段的占位符文案就是「请选择分类标签」，
 搜到它多半是占位符而非真实报错；真正的报错是「Slug 不可用」。
 
-### 更新对话框：两个必踩的坑
+### 更新对话框：两个易混淆点
 
 1. **「复用当前版本」不可用于更新**。提交时必报 **`请至少上传一个文件`**。
    **更新一定要真的上传文件**（哪怕内容没变）——先本地递增 `version`、重打 zip 再传。
