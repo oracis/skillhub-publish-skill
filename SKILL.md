@@ -43,9 +43,6 @@ agent_created: true
 | 我**到底发过哪些**（含测试残留） | `mine`（我的后台） | ❌ 公开搜索查不到 |
 | 某个 slug 归谁 | `status` / 看 `namespace.handle` | — |
 
-之前踩过的具体坑：用公开搜索查自家测试探针，搜不到就判定「已被平台自动清理」，
-实际 18 个条目里 12 个探针都还挂在「我的 Skills」里。**清点自己发了什么，永远用 `mine`。**
-
 ## 标准工作流
 
 ### Step 1 预检（不联网，可做卡点）
@@ -129,7 +126,7 @@ python scripts/publish.py status <slug>          # 只查线上
 `publish` 返回 200 / `skillId` 只代表**版本已入库**；能不能被搜到、能下到什么版本，
 取决于审核（`reviewStatus`）。**2026-09-29 实测**：连发 1.1.1 → 1.1.2 → 1.1.3 三次 CLI
 全部返回成功，但公开索引 `latestVersion` 长时间停在 1.1.1（`search`、`download`、
-`/versions/<v>/signature` 全指向旧版），一度误判「后两次没发上去」。
+`/versions/<v>/signature` 全指向旧版）。
 
 **权威状态看 `mine`**（`/api/v1/dashboard/skills`）：
 

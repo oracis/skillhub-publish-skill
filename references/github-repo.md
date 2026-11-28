@@ -2,10 +2,9 @@
 
 ## 第 0 步（最重要）：先确认仓库是否**已经存在**
 
-**别直接建仓。** 2026-09-19 实测踩坑：以为 `oracis/workbuddy-checkin` 是新建，
-结果它 **2026-09-02 就存在了**，而且内容比本地 staging 更完整
-（多出 `install.ps1` / `install.sh` / `.gitattributes`，skill 本体嵌在子目录里）。
-当时若按扁平结构强推，会**删掉两个安装脚本并改掉目录布局**——破坏性操作。
+**别直接建仓。** 2026-09-19 实测：`oracis/workbuddy-checkin` 早在 2026-09-02 就存在了，
+而且内容比本地 staging 更完整（多出 `install.ps1` / `install.sh` / `.gitattributes`，
+skill 本体嵌在子目录里）。按扁平结构强推会**删掉两个安装脚本并改掉目录布局**——破坏性操作。
 
 动手前一律先探活：
 

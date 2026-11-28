@@ -202,7 +202,7 @@ curl -s --noproxy '*' -X POST "https://clawhub.ai/api/v1/skills/-/upload-url" \
 三个字段必须**自洽**：`size` = 真实字节数、`sha256` = **完整 64 位** hex、
 `path` = 实际要传的路径。**任一不自洽就 500。**
 
-实测踩坑：用 `head -c 16` 截断 sha256 ⇒ 永远 500 ⇒ 误判成「ClawHub 服务端挂了」。
+用 `head -c 16` 截断 sha256 ⇒ 永远 500。
 
 ⚠ 但反过来也成立：**入参完全合法时也会随机 500**（服务端抖动，约 20% 概率），
 所以「一直 500」和「偶尔 500」要分清 —— 后者重试即可，别去改参数。
@@ -266,7 +266,6 @@ CLI 报 `Request timed out after 15s` 是**网络**问题（ClawHub 是 Convex �
 - `GET /api/v1/skills/oracis/<slug>`（**路径里带 owner**）→ **404**
 - `GET /api/v1/skills/<slug>?ownerHandle=oracis`（**query 带 owner**）→ **200，有完整数据**
 ⇒ **两个不同路由**，前者 404 **不代表技能不存在**。
-实测因此误判「一直没发上去」，白折腾半小时。
 ⇒ 一律用 `?ownerHandle=<owner>` 那种写法；
 公开可见性另用 `GET /api/v1/download?slug=<slug>&ownerHandle=<owner>` 或页面 URL 实测。
 
