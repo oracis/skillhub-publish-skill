@@ -39,7 +39,8 @@ gh auth status
 否则报 `net/http: TLS handshake timeout`：
 
 ```bash
-export HTTPS_PROXY=http://127.0.0.1:10808 HTTP_PROXY=http://127.0.0.1:10808
+# <PROXY_URL> 换成你本机的代理地址（形如 http://host:port）
+export HTTPS_PROXY=<PROXY_URL> HTTP_PROXY=<PROXY_URL>
 ```
 
 device flow 注意点：
