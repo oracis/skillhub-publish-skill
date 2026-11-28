@@ -154,7 +154,7 @@ Error: Topic "clawhub" is reserved by ClawHub (reset in 12s)
 ```
 
 实测 `clawhub` 是保留词（大小写不敏感，估计 `skillhub`、`openclaw` 之类同理）。
-**踩坑经过**：给 `skillhub-publish-skill` 传 `--topics "publish,skill,skillhub,clawhub"`，
+**实例**：给 `skillhub-publish-skill` 传 `--topics "publish,skill,skillhub,clawhub"`，
 因为含 `clawhub` 整个发布失败；去掉它（`publish,skill,skillhub`）立即成功。
 
 **对策**：发之前先排除明显的平台名/品牌词。如果发布在 JSON 管道里报

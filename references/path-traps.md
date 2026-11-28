@@ -1,6 +1,6 @@
 # Windows / Git Bash 路径与 slug 陷阱
 
-这几个坑都会**静默失败**（发布成功、但你要的效果没发生），且都在本机真实踩过。
+这几类问题都会**静默失败**（发布成功、但你要的效果没发生）。
 
 ## 坑 1：Git Bash 把 `<WIN_PATH>` 改写成 `<MSYS_PATH>`
 
@@ -148,7 +148,7 @@ git branch --set-upstream-to=origin/main main
 ```
 
 **别直接 `git push --force`** —— 先 `git ls-remote` 看清远程状态，
-本机就曾因盲目强推差点覆盖别人（或自己早先）的提交。
+盲目强推可能覆盖别人（或自己早先）的提交。
 
 ## 坑 5：同名 GitHub 仓库可能**不是**扁平技能仓库
 
@@ -183,7 +183,7 @@ git clone <repo> && ls -la           # 看根目录到底是技能本体还是�
 git clone <repo> _clone          # 1. 先 clone 看清结构
 cd _clone
 # 2. 确认远程版本 vs 本地版本，**以更新的那个为准**
-#    （曾踩：本地从市场下载包解出的是 2.0.x，远程已是 2.1.0，多了一个 i18n.py）
+#    （实例：本地从市场下载包解出的是 2.0.x，远程已是 2.1.0，多了一个 i18n.py）
 # 3. 只改需要改的文件（如补 frontmatter 字段），别动布局
 git diff --stat                  # 4. 确认改动范围符合预期
 git add -A && git commit && git push

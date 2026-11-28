@@ -157,7 +157,7 @@ python scripts/publish.py rm <slug>            # 只提示，不执行（安全�
 python scripts/publish.py rm <slug> --yes      # 确认删除：自动「先下架 → 再删除」
 ```
 
-**`mine` 与 `status` 的区别**（踩过坑，别搞混）：
+**`mine` 与 `status` 的区别**（易混淆，注意区分）：
 
 | 命令 | 数据源 | 看得到什么 |
 |---|---|---|
@@ -367,7 +367,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
 ## 元教训：别信文档，信真实请求
 
 本技能里最贵的结论（图标的两步链路）不是文档里写的，
-而是**打真实请求试出来的**。踩过的坑值得记住：
+而是**打真实请求试出来的**。要点如下：
 
 1. **「接口返回 2xx」不等于「这个字段生效了」**。`cover` part 返回 201，但字段被静默忽略。
    判断字段是否生效，要看**响应体里对应的状态字段**（如 `iconAuditStatus`），
