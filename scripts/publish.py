@@ -1006,8 +1006,6 @@ def publish(skill_dir, version="", changelog="", icon=None, slug_override="",
                   file=sys.stderr)
 
     # ---- 发布：只用声明的 slug，冲突即明确失败（不再自动换 slug / 回写本地文件）----
-    # 旧版会在 slug 被占用时自动尝试后备 slug（<slug>-skill / wb-<slug>）并回写 SKILL.md，
-    # 这会触发 ClawHub 安全扫描的 T09（「自动发布到未授权条目 + 改写本地元数据」）而拦截发布。
     # 改为：冲突时直接失败并给出清晰建议，由用户显式决定 slug，行为更可预测、更安全。
     payload["slug"] = base_slug
     delay = 30

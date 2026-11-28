@@ -25,9 +25,8 @@ gh repo clone oracis/<repo> work && cd work
 git -c core.autocrlf=false commit -m "..." -- <相对路径>
 ```
 
-## 凭据：`gh auth login`（2026-09-19 起已登录，此前结论已废）
+## 凭据：`gh auth login`
 
-**旧结论作废**：本文档曾写「`gh` CLI 没登录，token 只在 `~/.git-credentials`」。
 2026-09-19 已完成 `gh auth login`（device flow），现状态：
 
 ```bash

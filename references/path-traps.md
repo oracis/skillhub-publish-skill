@@ -35,12 +35,6 @@ python publish.py publish ./my-skill --icon <WIN_PATH>
 
 ## 坑 2：slug 冲突现在**直接失败**，不再自动改 slug / 回写文件
 
-> 历史版本（`<=1.7.2`）里 `publish.py` 有个「slug 冲突自愈」功能：409/500 说 slug 被占用时，
-> 会自动试 `wb-<slug>` / `<slug>-skill` 等后备名，成功后**就地回写 SKILL.md**。
-> 这段逻辑被 ClawHub 的安全扫描（AI-Infra-Guard，规则 T09「自动发布到未授权条目 + 改写本地元数据」）
-> 判为 `suspicious`，导致含它的新版本一直卡在 `pending` 无法晋级。
-> **从 1.7.3 起已彻底移除**：slug 冲突时只明确失败并提示换名，不再动你的文件、不再发到别的条目。
-
 ### 现在的判据与处置
 
 ```bash
