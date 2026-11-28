@@ -5,7 +5,7 @@ displayName: SkillHub/ClawHub 技能发布
 summary: 把本地 Skill 打包并发布到 SkillHub（腾讯 skillhub.cn）与 ClawHub，覆盖发布前预检、官方 CLI 发布链路、网页 CDP 兜底；发布后可直接回读线上版本与下载数据；上传被平台安全过滤拒绝时明确停止并引导走官方支持/申诉渠道，不提供任何绕过手段。
 license: MIT
 description: 把本地 Skill 打包并发布到 SkillHub（腾讯 skillhub.cn）与 ClawHub，覆盖预检、发布、状态回读与竞品对标全链路。当用户说「发布技能到市场」「上架 skill」「SkillHub 提交失败」「Failed to fetch」「上传 zip 报错」「技能审核状态」「版本号被拒」时使用。也讲清「入库成功 ≠ 已公开」——用 `mine` 的 `reviewStatus`、重发探测 `409 VERSION_EXISTS`、`/versions/<v>/signature` 三个探针判断版本到底走到哪一步。
-version: 1.8.1
+version: 1.8.2
 category: dev-programming
 subCategories: [dev-script, dev-git]
 platforms: [WorkBuddy, Claude Code, Codex]

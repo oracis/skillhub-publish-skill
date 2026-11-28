@@ -620,11 +620,17 @@ def collect_bundle(skill_dir, verbose=True):
     skill_dir = normalize_path(skill_dir)
     """按服务端接受的类型收集待上传文件，返回 [(rel, bytes)]。"""
     files, skipped = [], []
-    for root, dirs, names in os.walk(skill_dir):
+    # followlinks=False + 显式跳过符号链接文件：打包只读取技能目录内的真实文件，
+    # 防止符号链接把目录外内容带进包（ClawHub 扫描 T09）。
+    for root, dirs, names in os.walk(skill_dir, followlinks=False):
         dirs[:] = [d for d in dirs if d not in
                    {"__pycache__", ".git", ".idea", ".vscode", "node_modules", ".venv", "venv"}]
         for n in names:
             p = os.path.join(root, n)
+            if os.path.islink(p):
+                skipped.append((os.path.relpath(p, skill_dir).replace("\\", "/"),
+                                "符号链接：不读取目录外文件"))
+                continue
             rel = os.path.relpath(p, skill_dir).replace("\\", "/")
             base = os.path.basename(rel)
             low = base.lower()
